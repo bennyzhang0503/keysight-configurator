@@ -15,7 +15,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   
   <!-- Styles (Cache Busted) -->
-  <link rel="stylesheet" href="styles.css?v=2.6.0">
+  <link rel="stylesheet" href="styles.css?v=2.7.0">
 </head>
 <body class="dark-theme">
   <div id="app">
@@ -26,7 +26,7 @@
           <div class="keysight-logo">
             <span class="ks-red">KEYSIGHT</span>
             <span class="ks-sub">CONFIGURATOR</span>
-            <span class="version-tag" id="appVersionTag">v2.6.0</span>
+            <span class="version-tag" id="appVersionTag">v2.7.0</span>
           </div>
           <div class="model-badge">
             <span class="dot pulse"></span>
@@ -55,12 +55,20 @@
               <option value="E5080B" disabled>Keysight E5080B ENA (Coming Soon)</option>
             </select>
           </div>
+          <!-- Smart Selector Entrance Button -->
+          <button id="smartSelectBtn" class="btn-smart-selector" title="智能仪表选型向导 (Smart Instrument Selector)">
+            <i data-lucide="sparkles"></i> <span id="txtSmartSelect">智能选型向导</span>
+          </button>
           <a id="datasheetBtn" href="docs/n9010b_config_guide.pdf" target="_blank" class="datasheet-btn" title="查看 Keysight 官方 PDF 选件配置指南 (View Official Configuration Guide)">
             <i data-lucide="file-text"></i> <span id="txtDatasheet">官方配置指南</span>
           </a>
         </div>
 
         <div class="header-actions">
+          <!-- Mobile Smart Select Button -->
+          <button id="mobileSmartSelectBtn" class="btn btn-smart-selector mobile-only" style="padding: 5px 10px; font-size: 12px; gap: 4px;" title="智能选型向导">
+            ✨ <span id="txtMobileSmartSelect">智能选型</span>
+          </button>
           <!-- Mobile Menu & Search Toggle Button -->
           <button id="mobileSearchToggleBtn" class="btn btn-secondary mobile-only" style="padding: 5px 10px; font-size: 12px; gap: 4px;" title="展开搜索与控制选项">
             🔍 <span id="txtMobileSearchToggle">搜索/工具</span>
@@ -420,6 +428,134 @@
     </div>
   </div>
 
+    <!-- Smart Instrument Selector Modal (智能选型向导弹窗) -->
+    <div id="smartSelectorModal" class="modal-overlay" style="display: none; z-index: 240;">
+      <div class="modal-card smart-selector-card">
+        <div class="modal-header smart-selector-header">
+          <div class="smart-title-group">
+            <h3 id="txtSmartModalTitle">
+              <span class="gradient-text">✨ 智能选型向导</span> <span class="sub-title-en">(Smart Instrument Selector)</span>
+            </h3>
+            <p id="txtSmartModalSubtitle" class="smart-subtitle">
+              根据您的测试需求（频率、带宽、通道数、应用场景/软件），秒级匹配最适合的 Keysight 仪表
+            </p>
+          </div>
+          <button id="smartSelectorCloseBtn" class="close-btn" title="关闭">&times;</button>
+        </div>
+
+        <div class="modal-body smart-selector-body">
+          <!-- Filter Criteria Box -->
+          <div class="smart-filters-container">
+            <!-- Row 1: Category Filter -->
+            <div class="filter-row">
+              <div class="filter-label">
+                <i data-lucide="layers"></i> <span id="txtFilterCat">仪表类别:</span>
+              </div>
+              <div class="filter-chips" id="smartCatChips">
+                <button class="filter-chip active" data-cat="all">全部 (All 21款)</button>
+                <button class="filter-chip" data-cat="analyzer">信号/频谱分析仪 (9款)</button>
+                <button class="filter-chip" data-cat="generator">信号发生器 (9款)</button>
+                <button class="filter-chip" data-cat="transceiver">无线综合测试仪/收发信机 (3款)</button>
+              </div>
+            </div>
+
+            <!-- Row 2: Frequency Range Filter -->
+            <div class="filter-row">
+              <div class="filter-label">
+                <i data-lucide="activity"></i> <span id="txtFilterFreq">工作频率:</span>
+              </div>
+              <div class="filter-chips" id="smartFreqChips">
+                <button class="filter-chip active" data-freq="0">全部频率</button>
+                <button class="filter-chip" data-freq="6">≥ 6 GHz</button>
+                <button class="filter-chip" data-freq="13">≥ 13 GHz</button>
+                <button class="filter-chip" data-freq="20">≥ 20 GHz</button>
+                <button class="filter-chip" data-freq="32">≥ 32 GHz</button>
+                <button class="filter-chip" data-freq="40">≥ 40 GHz</button>
+                <button class="filter-chip" data-freq="50">≥ 50 GHz</button>
+                <button class="filter-chip" data-freq="67">≥ 67 GHz</button>
+                <button class="filter-chip" data-freq="110">≥ 110 GHz (毫米波/太赫兹)</button>
+              </div>
+            </div>
+
+            <!-- Row 3: Bandwidth Filter -->
+            <div class="filter-row">
+              <div class="filter-label">
+                <i data-lucide="wifi"></i> <span id="txtFilterBw">分析/调制带宽:</span>
+              </div>
+              <div class="filter-chips" id="smartBwChips">
+                <button class="filter-chip active" data-bw="0">全部带宽</button>
+                <button class="filter-chip" data-bw="40">≥ 40 MHz</button>
+                <button class="filter-chip" data-bw="160">≥ 160 MHz</button>
+                <button class="filter-chip" data-bw="320">≥ 320 MHz (Wi-Fi 7)</button>
+                <button class="filter-chip" data-bw="500">≥ 500 MHz</button>
+                <button class="filter-chip" data-bw="1000">≥ 1 GHz</button>
+                <button class="filter-chip" data-bw="2000">≥ 2 GHz</button>
+                <button class="filter-chip" data-bw="4000">≥ 4 GHz</button>
+                <button class="filter-chip" data-bw="8000">≥ 8 GHz (顶级)</button>
+              </div>
+            </div>
+
+            <!-- Row 4: Channel Count Filter -->
+            <div class="filter-row">
+              <div class="filter-label">
+                <i data-lucide="cpu"></i> <span id="txtFilterChannels">通道数量:</span>
+              </div>
+              <div class="filter-chips" id="smartChannelChips">
+                <button class="filter-chip active" data-channels="0">任意通道数</button>
+                <button class="filter-chip" data-channels="1">单通道 (1-Ch)</button>
+                <button class="filter-chip" data-channels="2">双通道及以上 (≥2-Ch)</button>
+                <button class="filter-chip" data-channels="4">4 通道相干 (4-Ch)</button>
+              </div>
+            </div>
+
+            <!-- Row 5: Application / Software Scenarios (Multi-select) -->
+            <div class="filter-row">
+              <div class="filter-label">
+                <i data-lucide="sparkles"></i> <span id="txtFilterTags">应用与软件场景:</span>
+              </div>
+              <div class="filter-chips multi-select-chips" id="smartTagChips">
+                <button class="tag-chip" data-tag="5g">5G NR / 5G-Adv</button>
+                <button class="tag-chip" data-tag="wifi7">Wi-Fi 7 / 6E (320M)</button>
+                <button class="tag-chip" data-tag="vsa">89600 VSA 矢量分析</button>
+                <button class="tag-chip" data-tag="radar">雷达与脉冲 (Radar)</button>
+                <button class="tag-chip" data-tag="phase_noise">极低相位噪声 (Low PN)</button>
+                <button class="tag-chip" data-tag="mmwave">毫米波/太赫兹 (mmWave)</button>
+                <button class="tag-chip" data-tag="mimo">多通道相干 / MIMO</button>
+                <button class="tag-chip" data-tag="pulse_gen">窄脉冲/脉冲串发生</button>
+                <button class="tag-chip" data-tag="analog_mod">传统模拟调制 (AM/FM/PM)</button>
+              </div>
+            </div>
+
+            <!-- Filter Status Bar -->
+            <div class="filter-status-bar">
+              <div class="filter-count">
+                <span id="txtFilterResultPrompt">匹配结果:</span>
+                <strong id="smartMatchCount" class="highlight-number">21</strong>
+                <span id="txtFilterResultUnit">款 Keysight 仪表符合条件</span>
+              </div>
+              <button id="smartResetFilterBtn" class="btn btn-ghost" style="font-size: 12px; gap: 4px;">
+                <i data-lucide="rotate-ccw"></i> <span id="txtSmartResetFilters">重置筛选条件</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Matching Results Grid -->
+          <div id="smartResultsGrid" class="smart-results-grid">
+            <!-- Instrument Recommendation Cards populated dynamically -->
+          </div>
+        </div>
+
+        <div class="modal-footer smart-selector-footer" style="background: #141414; justify-content: space-between;">
+          <div class="smart-footer-tip" id="txtSmartFooterTip">
+            💡 点击「🎯 立即前往配置」将直接加载该仪表全部选件并进入配置工作台。
+          </div>
+          <button id="smartSelectorFooterCloseBtn" class="btn btn-secondary">
+            <span id="txtSmartClose">关闭向导</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Operation & Debug Logger Modal -->
     <div id="loggerModal" class="modal-overlay" style="display: none;">
       <div class="modal-card admin-modal-card" style="max-width: 920px; width: 95%;">
@@ -448,6 +584,6 @@
     </div>
 
   <!-- Main Logic with Cache-Busting -->
-  <script type="module" src="js/app.js?v=2.3.3"></script>
+  <script type="module" src="js/app.js?v=2.7.0"></script>
 </body>
 </html>

@@ -1,11 +1,11 @@
 // Main Application Controller for Keysight Instrument Configurator (Bilingual + Full Admin CMS Editor)
 
-import { KEYSIGHT_INSTRUMENTS as DEFAULT_KEYSIGHT_INSTRUMENTS, LICENSE_TYPES, LICENSE_TERMS } from './data/index.js';
+import { KEYSIGHT_INSTRUMENTS as DEFAULT_KEYSIGHT_INSTRUMENTS, INSTRUMENT_CATALOG, LICENSE_TYPES, LICENSE_TERMS } from './data/index.js';
 import { RuleEngine } from './engine/ruleEngine.js';
 import { ExportUtils } from './utils/exportUtils.js';
 import { logger } from './utils/logger.js';
 
-export const APP_VERSION = "v2.6.0";
+export const APP_VERSION = "v2.7.0";
 
 const DEFAULT_RECOMMENDED_IDS = [
   "N9010B-PFR", // Precision Frequency Reference
@@ -58,6 +58,24 @@ const I18N = {
     pwdError: "密码错误，请重新输入！",
     loggerBtn: "调试日志",
     loggerTitle: "📋 操作运行与调试日志 (Operation & Debug Logs)",
+    smartSelect: "智能选型向导",
+    mobileSmartSelect: "智能选型",
+    smartModalTitle: "✨ 智能选型向导",
+    smartModalSubtitle: "根据您的测试需求（频率、带宽、通道数、应用场景/软件），秒级匹配最适合的 Keysight 仪表",
+    filterCat: "仪表类别:",
+    filterFreq: "工作频率:",
+    filterBw: "分析/调制带宽:",
+    filterChannels: "通道数量:",
+    filterTags: "应用与软件场景:",
+    matchResultPrompt: "匹配结果:",
+    matchResultUnit: "款 Keysight 仪表符合条件",
+    resetFilters: "重置筛选条件",
+    smartFooterTip: "💡 点击「🎯 立即前往配置」将直接加载该仪表全部选件并进入配置工作台。",
+    smartClose: "关闭向导",
+    btnConfigure: "🎯 立即前往配置",
+    btnOfficialGuide: "📄 官方指南",
+    emptyTitle: "未找到完全匹配的仪表",
+    emptyDesc: "请尝试放宽频率、带宽或取消部分应用场景标签筛选条件。",
     standardItems: [
       "物理频谱分析应用软件标准版",
       "四核高性能处理器 / 16 GB RAM",
@@ -104,6 +122,24 @@ const I18N = {
     loginNotice: "Enter admin password to access maintenance mode (Default Password: <strong>admin</strong>):",
     loginBtn: "Authenticate & Login",
     pwdError: "Incorrect password! Please try again.",
+    smartSelect: "Smart Selector",
+    mobileSmartSelect: "Smart Select",
+    smartModalTitle: "✨ Smart Instrument Selector",
+    smartModalSubtitle: "Instantly match the ideal Keysight instrument by frequency, bandwidth, channels, and applications",
+    filterCat: "Category:",
+    filterFreq: "Frequency Range:",
+    filterBw: "Bandwidth:",
+    filterChannels: "Channels:",
+    filterTags: "Applications & Software:",
+    matchResultPrompt: "Matching Results:",
+    matchResultUnit: "Keysight instruments match your criteria",
+    resetFilters: "Reset Filters",
+    smartFooterTip: "💡 Click '🎯 Configure Now' to instantly load all options for this model in the workspace.",
+    smartClose: "Close Selector",
+    btnConfigure: "🎯 Configure Now",
+    btnOfficialGuide: "📄 Official Guide",
+    emptyTitle: "No Matching Instruments Found",
+    emptyDesc: "Try relaxing frequency, bandwidth, or deselecting application scenario tags.",
     standardItems: [
       "Spectrum Analyzer Application (Standard)",
       "Quad-core High Performance Processor / 16 GB RAM",
@@ -131,6 +167,15 @@ class ConfiguratorApp {
     // Admin password (default: "admin")
     this.adminPassword = localStorage.getItem("ks_admin_password") || "admin";
     this.currentAdminTab = "instInfo"; // "instInfo" | "optEditor" | "recOpts"
+
+    // Smart Instrument Selector State
+    this.smartFilters = {
+      category: "all",
+      minFreq: 0,
+      minBw: 0,
+      channels: 0,
+      tags: new Set()
+    };
 
     this.initDOM();
     this.loadDefaultPresets();
@@ -334,7 +379,36 @@ class ConfiguratorApp {
       modalTitle: document.getElementById("modalTitle"),
       modalBody: document.getElementById("modalBody"),
       modalCloseBtn: document.getElementById("modalCloseBtn"),
-      modalSelectToggleBtn: document.getElementById("modalSelectToggleBtn")
+      modalSelectToggleBtn: document.getElementById("modalSelectToggleBtn"),
+
+      // Smart Instrument Selector DOMs
+      smartSelectBtn: document.getElementById("smartSelectBtn"),
+      mobileSmartSelectBtn: document.getElementById("mobileSmartSelectBtn"),
+      smartSelectorModal: document.getElementById("smartSelectorModal"),
+      smartSelectorCloseBtn: document.getElementById("smartSelectorCloseBtn"),
+      smartSelectorFooterCloseBtn: document.getElementById("smartSelectorFooterCloseBtn"),
+      smartCatChips: document.getElementById("smartCatChips"),
+      smartFreqChips: document.getElementById("smartFreqChips"),
+      smartBwChips: document.getElementById("smartBwChips"),
+      smartChannelChips: document.getElementById("smartChannelChips"),
+      smartTagChips: document.getElementById("smartTagChips"),
+      smartMatchCount: document.getElementById("smartMatchCount"),
+      smartResetFilterBtn: document.getElementById("smartResetFilterBtn"),
+      smartResultsGrid: document.getElementById("smartResultsGrid"),
+      txtSmartSelect: document.getElementById("txtSmartSelect"),
+      txtMobileSmartSelect: document.getElementById("txtMobileSmartSelect"),
+      txtSmartModalTitle: document.getElementById("txtSmartModalTitle"),
+      txtSmartModalSubtitle: document.getElementById("txtSmartModalSubtitle"),
+      txtFilterCat: document.getElementById("txtFilterCat"),
+      txtFilterFreq: document.getElementById("txtFilterFreq"),
+      txtFilterBw: document.getElementById("txtFilterBw"),
+      txtFilterChannels: document.getElementById("txtFilterChannels"),
+      txtFilterTags: document.getElementById("txtFilterTags"),
+      txtFilterResultPrompt: document.getElementById("txtFilterResultPrompt"),
+      txtFilterResultUnit: document.getElementById("txtFilterResultUnit"),
+      txtSmartResetFilters: document.getElementById("txtSmartResetFilters"),
+      txtSmartFooterTip: document.getElementById("txtSmartFooterTip"),
+      txtSmartClose: document.getElementById("txtSmartClose")
     };
   }
 
@@ -707,6 +781,111 @@ class ConfiguratorApp {
     if (this.dom.modalCloseBtn && this.dom.optionModal) {
       this.dom.modalCloseBtn.addEventListener("click", () => {
         this.dom.optionModal.style.display = "none";
+      });
+    }
+
+    // 12. Smart Instrument Selector Events
+    const handleOpenSmartSelector = () => this.openSmartSelector();
+    if (this.dom.smartSelectBtn) this.dom.smartSelectBtn.addEventListener("click", handleOpenSmartSelector);
+    if (this.dom.mobileSmartSelectBtn) this.dom.mobileSmartSelectBtn.addEventListener("click", handleOpenSmartSelector);
+
+    const handleCloseSmartSelector = () => this.closeSmartSelector();
+    if (this.dom.smartSelectorCloseBtn) this.dom.smartSelectorCloseBtn.addEventListener("click", handleCloseSmartSelector);
+    if (this.dom.smartSelectorFooterCloseBtn) this.dom.smartSelectorFooterCloseBtn.addEventListener("click", handleCloseSmartSelector);
+    if (this.dom.smartSelectorModal) {
+      this.dom.smartSelectorModal.addEventListener("click", (e) => {
+        if (e.target === this.dom.smartSelectorModal) handleCloseSmartSelector();
+      });
+    }
+
+    // Category Filter Chips
+    if (this.dom.smartCatChips) {
+      this.dom.smartCatChips.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-cat]");
+        if (!chip) return;
+        this.dom.smartCatChips.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        this.smartFilters.category = chip.getAttribute("data-cat");
+        this.renderSmartSelectorResults();
+      });
+    }
+
+    // Frequency Filter Chips
+    if (this.dom.smartFreqChips) {
+      this.dom.smartFreqChips.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-freq]");
+        if (!chip) return;
+        this.dom.smartFreqChips.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        this.smartFilters.minFreq = parseFloat(chip.getAttribute("data-freq")) || 0;
+        this.renderSmartSelectorResults();
+      });
+    }
+
+    // Bandwidth Filter Chips
+    if (this.dom.smartBwChips) {
+      this.dom.smartBwChips.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-bw]");
+        if (!chip) return;
+        this.dom.smartBwChips.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        this.smartFilters.minBw = parseFloat(chip.getAttribute("data-bw")) || 0;
+        this.renderSmartSelectorResults();
+      });
+    }
+
+    // Channel Filter Chips
+    if (this.dom.smartChannelChips) {
+      this.dom.smartChannelChips.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-channels]");
+        if (!chip) return;
+        this.dom.smartChannelChips.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        this.smartFilters.channels = parseInt(chip.getAttribute("data-channels"), 10) || 0;
+        this.renderSmartSelectorResults();
+      });
+    }
+
+    // Application & Scenario Tags (Multi-select)
+    if (this.dom.smartTagChips) {
+      this.dom.smartTagChips.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-tag]");
+        if (!chip) return;
+        const tag = chip.getAttribute("data-tag");
+        if (this.smartFilters.tags.has(tag)) {
+          this.smartFilters.tags.delete(tag);
+          chip.classList.remove("active");
+        } else {
+          this.smartFilters.tags.add(tag);
+          chip.classList.add("active");
+        }
+        this.renderSmartSelectorResults();
+      });
+    }
+
+    // Reset Filters Button
+    if (this.dom.smartResetFilterBtn) {
+      this.dom.smartResetFilterBtn.addEventListener("click", () => {
+        this.resetSmartFilters();
+      });
+    }
+
+    // Results Grid Action Delegation
+    if (this.dom.smartResultsGrid) {
+      this.dom.smartResultsGrid.addEventListener("click", (e) => {
+        const selectBtn = e.target.closest("[data-action='smart-select-inst']");
+        if (selectBtn) {
+          const instId = selectBtn.getAttribute("data-inst-id");
+          if (instId) {
+            this.selectInstrumentAndGo(instId);
+          }
+          return;
+        }
+
+        const emptyResetBtn = e.target.closest("#smartEmptyResetBtn");
+        if (emptyResetBtn) {
+          this.resetSmartFilters();
+        }
       });
     }
   }
@@ -1331,6 +1510,28 @@ class ConfiguratorApp {
     if (this.dom.txtLoginNotice) this.dom.txtLoginNotice.innerHTML = t.loginNotice;
     if (this.dom.txtLoginBtn) this.dom.txtLoginBtn.innerText = t.loginBtn;
 
+    // Smart Instrument Selector I18N Texts
+    if (this.dom.txtSmartSelect) this.dom.txtSmartSelect.innerText = t.smartSelect;
+    if (this.dom.txtMobileSmartSelect) this.dom.txtMobileSmartSelect.innerText = t.mobileSmartSelect;
+    if (this.dom.txtSmartModalTitle) {
+      this.dom.txtSmartModalTitle.innerHTML = `<span class="gradient-text">${t.smartModalTitle}</span> <span class="sub-title-en">(Smart Instrument Selector)</span>`;
+    }
+    if (this.dom.txtSmartModalSubtitle) this.dom.txtSmartModalSubtitle.innerText = t.smartModalSubtitle;
+    if (this.dom.txtFilterCat) this.dom.txtFilterCat.innerText = t.filterCat;
+    if (this.dom.txtFilterFreq) this.dom.txtFilterFreq.innerText = t.filterFreq;
+    if (this.dom.txtFilterBw) this.dom.txtFilterBw.innerText = t.filterBw;
+    if (this.dom.txtFilterChannels) this.dom.txtFilterChannels.innerText = t.filterChannels;
+    if (this.dom.txtFilterTags) this.dom.txtFilterTags.innerText = t.filterTags;
+    if (this.dom.txtFilterResultPrompt) this.dom.txtFilterResultPrompt.innerText = t.matchResultPrompt;
+    if (this.dom.txtFilterResultUnit) this.dom.txtFilterResultUnit.innerText = t.matchResultUnit;
+    if (this.dom.txtSmartResetFilters) this.dom.txtSmartResetFilters.innerText = t.resetFilters;
+    if (this.dom.txtSmartFooterTip) this.dom.txtSmartFooterTip.innerText = t.smartFooterTip;
+    if (this.dom.txtSmartClose) this.dom.txtSmartClose.innerText = t.smartClose;
+
+    if (this.dom.smartSelectorModal && this.dom.smartSelectorModal.style.display === "flex") {
+      this.renderSmartSelectorResults();
+    }
+
     if (this.dom.standardList && this.currentInstrument.baseSpecs) {
       const specs = this.currentInstrument.baseSpecs;
       this.dom.standardList.innerHTML = `
@@ -1747,6 +1948,225 @@ class ConfiguratorApp {
 
     this.dom.loggerConsole.innerHTML = html;
     this.dom.loggerConsole.scrollTop = this.dom.loggerConsole.scrollHeight;
+  }
+
+  // ==========================================
+  // Smart Instrument Selector Methods
+  // ==========================================
+
+  openSmartSelector() {
+    if (!this.dom.smartSelectorModal) return;
+    this.dom.smartSelectorModal.style.display = "flex";
+    this.renderSmartSelectorResults();
+    logger.action("SMART_SELECTOR_OPEN", "User opened Smart Instrument Selector");
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      try { window.lucide.createIcons(); } catch(e) {}
+    }
+  }
+
+  closeSmartSelector() {
+    if (this.dom.smartSelectorModal) {
+      this.dom.smartSelectorModal.style.display = "none";
+    }
+  }
+
+  resetSmartFilters() {
+    this.smartFilters = {
+      category: "all",
+      minFreq: 0,
+      minBw: 0,
+      channels: 0,
+      tags: new Set()
+    };
+
+    // Reset chip active states in UI
+    if (this.dom.smartCatChips) {
+      this.dom.smartCatChips.querySelectorAll(".filter-chip").forEach(c => {
+        c.classList.toggle("active", c.getAttribute("data-cat") === "all");
+      });
+    }
+    if (this.dom.smartFreqChips) {
+      this.dom.smartFreqChips.querySelectorAll(".filter-chip").forEach(c => {
+        c.classList.toggle("active", c.getAttribute("data-freq") === "0");
+      });
+    }
+    if (this.dom.smartBwChips) {
+      this.dom.smartBwChips.querySelectorAll(".filter-chip").forEach(c => {
+        c.classList.toggle("active", c.getAttribute("data-bw") === "0");
+      });
+    }
+    if (this.dom.smartChannelChips) {
+      this.dom.smartChannelChips.querySelectorAll(".filter-chip").forEach(c => {
+        c.classList.toggle("active", c.getAttribute("data-channels") === "0");
+      });
+    }
+    if (this.dom.smartTagChips) {
+      this.dom.smartTagChips.querySelectorAll(".tag-chip").forEach(c => {
+        c.classList.remove("active");
+      });
+    }
+
+    this.renderSmartSelectorResults();
+  }
+
+  renderSmartSelectorResults() {
+    if (!this.dom.smartResultsGrid || !INSTRUMENT_CATALOG) return;
+
+    const { category, minFreq, minBw, channels, tags } = this.smartFilters;
+    const isEn = this.currentLang === "en";
+    const t = I18N[this.currentLang] || I18N.zh;
+
+    const filtered = INSTRUMENT_CATALOG.filter(item => {
+      // 1. Category
+      if (category !== "all" && item.category !== category) return false;
+
+      // 2. Frequency (GHz)
+      if (minFreq > 0 && item.maxFreqGHz < minFreq) return false;
+
+      // 3. Bandwidth (MHz)
+      if (minBw > 0 && item.maxBwMHz < minBw) return false;
+
+      // 4. Channels
+      if (channels > 0 && item.channels < channels) return false;
+
+      // 5. Scenario Tags (AND match)
+      if (tags.size > 0) {
+        for (const tag of tags) {
+          if (!item.tags || !item.tags.includes(tag)) return false;
+        }
+      }
+
+      return true;
+    });
+
+    // Update match count badge
+    if (this.dom.smartMatchCount) {
+      this.dom.smartMatchCount.innerText = String(filtered.length);
+    }
+
+    const tagLabels = {
+      zh: {
+        "5g": "5G NR / 5G-Adv",
+        "wifi7": "Wi-Fi 7 / 6E",
+        "vsa": "89600 VSA 矢量分析",
+        "radar": "雷达与脉冲",
+        "phase_noise": "极低相噪",
+        "mmwave": "毫米波/太赫兹",
+        "mimo": "多通道/MIMO",
+        "pulse_gen": "脉冲发生",
+        "analog_mod": "模拟调制"
+      },
+      en: {
+        "5g": "5G NR / 5G-Adv",
+        "wifi7": "Wi-Fi 7 / 6E",
+        "vsa": "89600 VSA",
+        "radar": "Radar & Pulse",
+        "phase_noise": "Ultra-low PN",
+        "mmwave": "mmWave / THz",
+        "mimo": "MIMO / Coherent",
+        "pulse_gen": "Pulse Gen",
+        "analog_mod": "Analog Mod"
+      }
+    };
+
+    if (filtered.length === 0) {
+      this.dom.smartResultsGrid.innerHTML = `
+        <div class="smart-empty-state">
+          <div class="empty-icon">🔍</div>
+          <div class="empty-title">${t.emptyTitle}</div>
+          <div class="empty-desc">${t.emptyDesc}</div>
+          <button id="smartEmptyResetBtn" class="btn btn-secondary" style="margin-top: 14px; font-size: 13px;">
+            🔄 ${t.resetFilters}
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    const cardsHtml = filtered.map(item => {
+      const title = isEn ? item.name : (item.chineseName || item.name);
+      const badge = isEn ? item.badgeEn : item.badgeZh;
+      const categoryLabel = isEn ? item.categoryNameEn : item.categoryNameZh;
+      const highlights = isEn ? item.highlightsEn : item.highlightsZh;
+      const formFactorText = isEn
+        ? (item.formFactor === 'pxie' ? 'PXIe Modular Architecture' : (item.formFactor === 'multi-box' ? 'Distributed Multi-box Rack' : 'Benchtop Standalone'))
+        : (item.formFactor === 'pxie' ? 'PXIe 模块化架构' : (item.formFactor === 'multi-box' ? '分布式机架系统' : '台式一体化仪表'));
+
+      const tagsHtml = (item.tags || []).map(tag => {
+        const isMatched = tags.has(tag);
+        const label = (tagLabels[this.currentLang] || tagLabels.zh)[tag] || tag;
+        return `<span class="smart-card-tag ${isMatched ? 'matched' : ''}">#${label}</span>`;
+      }).join("");
+
+      const highlightsHtml = (highlights || []).map(h => `<li>${h}</li>`).join("");
+
+      return `
+        <div class="smart-card" data-inst-id="${item.id}">
+          <div class="smart-card-header">
+            <div class="smart-card-title-group">
+              <div class="smart-card-badge">${badge}</div>
+              <h4 class="smart-card-title">${title}</h4>
+              <div class="smart-card-subtitle">${categoryLabel} · ${formFactorText}</div>
+            </div>
+          </div>
+
+          <div class="smart-card-specs">
+            <div class="smart-spec-item">
+              <span class="smart-spec-label">${isEn ? 'Max Frequency' : '最高频率'}:</span>
+              <span class="smart-spec-value highlight">${item.freqRangeText}</span>
+            </div>
+            <div class="smart-spec-item">
+              <span class="smart-spec-label">${isEn ? 'Bandwidth' : '分析/调制带宽'}:</span>
+              <span class="smart-spec-value">${item.bwText}</span>
+            </div>
+            <div class="smart-spec-item">
+              <span class="smart-spec-label">${isEn ? 'Channels' : '通道配置'}:</span>
+              <span class="smart-spec-value">${item.channelsText}</span>
+            </div>
+          </div>
+
+          <div class="smart-card-highlights">
+            <div class="highlights-title">${isEn ? 'Key Capabilities & Advantages:' : '核心能力与优势亮点:'}</div>
+            <ul>
+              ${highlightsHtml}
+            </ul>
+          </div>
+
+          <div class="smart-card-tags">
+            ${tagsHtml}
+          </div>
+
+          <div class="smart-card-actions">
+            <button class="btn btn-primary btn-smart-action" data-action="smart-select-inst" data-inst-id="${item.id}">
+              ${t.btnConfigure}
+            </button>
+            <a href="docs/${item.id.toLowerCase()}_config_guide.pdf" target="_blank" class="btn btn-secondary btn-smart-doc">
+              ${t.btnOfficialGuide}
+            </a>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    this.dom.smartResultsGrid.innerHTML = cardsHtml;
+  }
+
+  selectInstrumentAndGo(instId) {
+    const selected = this.instrumentsData.find(i => i.id === instId);
+    if (selected) {
+      logger.action("SMART_SELECT_MODEL", `Switched instrument to ${selected.name} (${selected.id}) via Smart Selector`);
+      this.currentInstrument = selected;
+      if (this.dom.modelSelect) this.dom.modelSelect.value = selected.id;
+      this.currentStepId = selected.steps && selected.steps[0] ? selected.steps[0].id : "step1";
+      this.selectedOptionIds = [];
+      this.selectedLicenses = {};
+      this.loadDefaultPresets();
+      this.render();
+      this.closeSmartSelector();
+
+      // Scroll smoothly to top of main workspace
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 }
 

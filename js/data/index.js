@@ -19,6 +19,7 @@ import { AP5021A_DATA } from './models/ap5021aData.js';
 import { AP5022A_DATA } from './models/ap5022aData.js';
 import { AP5041A_DATA } from './models/ap5041aData.js';
 import { AP5042A_DATA } from './models/ap5042aData.js';
+export { INSTRUMENT_CATALOG } from './instrumentCatalog.js';
 
 export const LICENSE_TYPES = {
   NODE_LOCKED: {
