@@ -5,7 +5,7 @@ import { RuleEngine } from './engine/ruleEngine.js';
 import { ExportUtils } from './utils/exportUtils.js';
 import { logger } from './utils/logger.js';
 
-export const APP_VERSION = "v2.7.0";
+export const APP_VERSION = "v2.8.0";
 
 const DEFAULT_RECOMMENDED_IDS = [
   "N9010B-PFR", // Precision Frequency Reference
@@ -2089,8 +2089,8 @@ class ConfiguratorApp {
       const categoryLabel = isEn ? item.categoryNameEn : item.categoryNameZh;
       const highlights = isEn ? item.highlightsEn : item.highlightsZh;
       const formFactorText = isEn
-        ? (item.formFactor === 'pxie' ? 'PXIe Modular Architecture' : (item.formFactor === 'multi-box' ? 'Distributed Multi-box Rack' : 'Benchtop Standalone'))
-        : (item.formFactor === 'pxie' ? 'PXIe 模块化架构' : (item.formFactor === 'multi-box' ? '分布式机架系统' : '台式一体化仪表'));
+        ? (item.formFactor === 'handheld' ? 'Handheld Portable Analyzer' : (item.formFactor === 'pxie' ? 'PXIe Modular Architecture' : (item.formFactor === 'multi-box' ? 'Distributed Multi-box Rack' : 'Benchtop Standalone')))
+        : (item.formFactor === 'handheld' ? '手持式便携仪表' : (item.formFactor === 'pxie' ? 'PXIe 模块化架构' : (item.formFactor === 'multi-box' ? '分布式机架系统' : '台式一体化仪表')));
 
       const tagsHtml = (item.tags || []).map(tag => {
         const isMatched = tags.has(tag);

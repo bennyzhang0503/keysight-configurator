@@ -257,6 +257,62 @@ export const INSTRUMENT_CATALOG = [
       "Supports 5G NR, phase noise, and 89600 VSA software"
     ]
   },
+  {
+    id: "N991xD_5xD",
+    name: "FieldFox D-Series Combination Analyzers (N9916/17/18/50/51/52/53D)",
+    chineseName: "FieldFox D 系列手持式微波综合分析仪 (CAT+VNA+SA)",
+    category: "analyzer",
+    categoryNameZh: "手持式综合/频谱分析仪",
+    categoryNameEn: "Handheld Combination Analyzer",
+    maxFreqGHz: 54.0,
+    freqRangeText: "9 kHz - 54 GHz (配 VDI 扩频至 90 GHz)",
+    maxBwMHz: 120,
+    bwText: "10 MHz 标配 / 可扩至 40 / 120 MHz 实时带宽",
+    channels: 1,
+    channelsText: "2 端口 VNA/CAT + 频谱分析一体机",
+    formFactor: "handheld",
+    tags: ["5g", "vsa", "radar", "mmwave", "analog_mod"],
+    badgeZh: "手持三合一 (CAT+VNA+SA) / 54 GHz",
+    badgeEn: "Handheld 3-in-1 (CAT+VNA+SA) / 54 GHz",
+    highlightsZh: [
+      "集电缆天线分析 (CAT)、全双端口 VNA 与 120 MHz 实时频谱仪于一身的军工级手持机",
+      "覆盖 14/18/26.5/32/44/50/54 GHz 七款主机，支持 VDI 毫米波扩频至 90 GHz",
+      "新增双 SFP+ 10GbE 高速 I/Q 流接口，全面支持 5G NR FR2 OTA、干扰测向与噪声系数"
+    ],
+    highlightsEn: [
+      "All-in-one rugged handheld combining CAT, Full 2-Port VNA, and 120 MHz RTSA",
+      "7 models from 14 to 54 GHz, extensible to 90 GHz via VDI PSAX mmWave extenders",
+      "Dual SFP+ 10GbE IQ streaming, 5G NR FR2 OTA, TDOA/AoA DF, and Noise Figure"
+    ]
+  },
+  {
+    id: "N993xD_6xD",
+    name: "FieldFox D-Series Signal Analyzers (N9936/37/38/60/61/62/63D)",
+    chineseName: "FieldFox D 系列手持式微波信号分析仪 (SA/RTSA)",
+    category: "analyzer",
+    categoryNameZh: "手持式信号与频谱分析仪",
+    categoryNameEn: "Handheld Signal Analyzer",
+    maxFreqGHz: 54.0,
+    freqRangeText: "9 kHz - 54 GHz (配 VDI 扩频至 90 GHz)",
+    maxBwMHz: 120,
+    bwText: "10 MHz 标配 / 可扩至 40 / 120 MHz 实时带宽",
+    channels: 1,
+    channelsText: "1 通道 (可选全频段跟踪源 Opt 220)",
+    formFactor: "handheld",
+    tags: ["5g", "vsa", "radar", "mmwave", "analog_mod"],
+    badgeZh: "手持 54 GHz 频谱 / 120 MHz 实时带宽",
+    badgeEn: "Handheld 54 GHz SA / 120 MHz RTSA",
+    highlightsZh: [
+      "专为外场 5G/雷达/卫星监测打造的 D 系列手持信号分析仪，覆盖 14 至 54 GHz",
+      "支持 120 MHz 实时频谱 (RTSA)、双 SFP+ 10GbE I/Q 流、5G NR OTA 与 EMI/EMF 测量",
+      "可选配全频段跟踪源 (Opt 220)、TDOA/AoA 测向及 VDI 90 GHz 毫米波扩频模块"
+    ],
+    highlightsEn: [
+      "Purpose-built rugged handheld signal analyzer covering 14 to 54 GHz (useable to 5 kHz)",
+      "Up to 120 MHz RTSA, dual SFP+ 10GbE IQ streaming, 5G NR OTA, and EMI/EMF",
+      "Optional full-band tracking generator (220), TDOA/AoA DF, and 90 GHz VDI extenders"
+    ]
+  },
 
   // ==========================================
   // 2. SIGNAL GENERATORS (9 models: Vector & Analog)

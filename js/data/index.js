@@ -19,6 +19,8 @@ import { AP5021A_DATA } from './models/ap5021aData.js';
 import { AP5022A_DATA } from './models/ap5022aData.js';
 import { AP5041A_DATA } from './models/ap5041aData.js';
 import { AP5042A_DATA } from './models/ap5042aData.js';
+import { N991xD_5xD_DATA } from './models/fieldfoxDComboData.js';
+import { N993xD_6xD_DATA } from './models/fieldfoxDSaData.js';
 export { INSTRUMENT_CATALOG } from './instrumentCatalog.js';
 
 export const LICENSE_TYPES = {
@@ -79,6 +81,8 @@ export const KEYSIGHT_INSTRUMENTS = [
   N9042B_DATA,
   SA6210A_DATA,
   SA6320A_DATA,
+  N991xD_5xD_DATA,
+  N993xD_6xD_DATA,
   N5186A_DATA,
   N5182B_DATA,
   N5183B_DATA,
