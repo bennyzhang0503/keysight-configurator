@@ -656,5 +656,37 @@ export const INSTRUMENT_CATALOG = [
       "Up to 800 MHz bandwidth with native Wi-Fi 7 (320 MHz) & 5G NR parallel test",
       "Scalable from 1 to 4 independent transceiver ports for multi-DUT testing"
     ]
+  },
+
+  // ==========================================
+  // 4. TEST & MEASUREMENT SOFTWARE (1 suite)
+  // ==========================================
+  {
+    id: "89600_VSA",
+    name: "PathWave Vector Signal Analysis (89600 VSA) Software",
+    chineseName: "PathWave 89600 VSA 矢量信号分析软件与订阅套装",
+    category: "software",
+    categoryNameZh: "测试分析软件与订阅套装",
+    categoryNameEn: "Test & Measurement Software Suite",
+    maxFreqGHz: 110.0,
+    freqRangeText: "无上限 (Advanced) / 55 GHz (Standard) / 8 GHz (Essentials)",
+    maxBwMHz: 8000,
+    bwText: "无上限 (Advanced) / 2.16 GHz (Standard) / 160 MHz (Essentials)",
+    channels: 64,
+    channelsText: "最高 64 通道相干 / 512 并发实例",
+    formFactor: "software",
+    tags: ["5g", "wifi7", "vsa", "radar", "mmwave", "mimo", "analog_mod"],
+    badgeZh: "75+ 制式解调 / 订阅套装最高省 30%",
+    badgeEn: "75+ Demod Standards / Promo Save up to 30%",
+    highlightsZh: [
+      "全新分级核心授权 (89601201C/202C/203C)，无缝连接 45+ 种 Keysight 硬件平台与 ADS/SystemVue",
+      "全面覆盖 6G (6GR)、5G NR/5G-Adv、Wi-Fi 7 (320MHz)、脉冲/FMCW 雷达、DVB-S2X 与 ccEVM",
+      "内置 2027 订阅套装促销 (89601C–89604C / 89601BAXC)，Pick-2/3/5 立省 20% / 25% / 30%"
+    ],
+    highlightsEn: [
+      "New tiered core (89601201C/202C/203C) connecting 45+ Keysight hardware platforms & ADS/SystemVue",
+      "Demodulates 6G (6GR), 5G NR/5G-Adv, Wi-Fi 7 (320MHz), Pulse/FMCW Radar, DVB-S2X & ccEVM",
+      "Includes Subscription Bundles Promotion (89601C–89604C / 89601BAXC) saving up to 30%"
+    ]
   }
 ];

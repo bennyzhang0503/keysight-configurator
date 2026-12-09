@@ -15,7 +15,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   
   <!-- Styles (Cache Busted) -->
-  <link rel="stylesheet" href="styles.css?v=2.8.0">
+  <link rel="stylesheet" href="styles.css?v=2.9.0">
 </head>
 <body class="dark-theme">
   <div id="app">
@@ -26,7 +26,7 @@
           <div class="keysight-logo">
             <span class="ks-red">KEYSIGHT</span>
             <span class="ks-sub">CONFIGURATOR</span>
-            <span class="version-tag" id="appVersionTag">v2.8.0</span>
+            <span class="version-tag" id="appVersionTag">v2.9.0</span>
           </div>
           <div class="model-badge">
             <span class="dot pulse"></span>
@@ -54,6 +54,7 @@
               <option value="M9415A">Keysight M9415A VXT PXIe Transceiver (380 MHz - 12 GHz / 1.2 GHz BW / VSG+VSA)</option>
               <option value="M9415B">Keysight M9415B VXT PXIe Transceiver (380 MHz - 20 GHz / 1.2 GHz BW / Analog BBIQ)</option>
               <option value="E6680E">Keysight E6680E Wireless Test Set (Wi-Fi 6E/7/8 & 5G, 800 MHz BW)</option>
+              <option value="89600_VSA">PathWave Vector Signal Analysis (89600 VSA) Software & Promo Bundles</option>
               <option value="E5080B" disabled>Keysight E5080B ENA (Coming Soon)</option>
             </select>
           </div>
@@ -454,10 +455,11 @@
                 <i data-lucide="layers"></i> <span id="txtFilterCat">仪表类别:</span>
               </div>
               <div class="filter-chips" id="smartCatChips">
-                <button class="filter-chip active" data-cat="all">全部 (All 23款)</button>
+                <button class="filter-chip active" data-cat="all">全部 (All 24款)</button>
                 <button class="filter-chip" data-cat="analyzer">信号/频谱/手持分析仪 (11款)</button>
                 <button class="filter-chip" data-cat="generator">信号发生器 (9款)</button>
                 <button class="filter-chip" data-cat="transceiver">无线综合测试仪/收发信机 (3款)</button>
+                <button class="filter-chip" data-cat="software">分析软件与订阅套装 (1款)</button>
               </div>
             </div>
 
@@ -532,7 +534,7 @@
             <div class="filter-status-bar">
               <div class="filter-count">
                 <span id="txtFilterResultPrompt">匹配结果:</span>
-                <strong id="smartMatchCount" class="highlight-number">23</strong>
+                <strong id="smartMatchCount" class="highlight-number">24</strong>
                 <span id="txtFilterResultUnit">款 Keysight 仪表符合条件</span>
               </div>
               <button id="smartResetFilterBtn" class="btn btn-ghost" style="font-size: 12px; gap: 4px;">
@@ -586,6 +588,6 @@
     </div>
 
   <!-- Main Logic with Cache-Busting -->
-  <script type="module" src="js/app.js?v=2.8.0"></script>
+  <script type="module" src="js/app.js?v=2.9.0"></script>
 </body>
 </html>

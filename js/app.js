@@ -5,7 +5,7 @@ import { RuleEngine } from './engine/ruleEngine.js';
 import { ExportUtils } from './utils/exportUtils.js';
 import { logger } from './utils/logger.js';
 
-export const APP_VERSION = "v2.8.0";
+export const APP_VERSION = "v2.9.0";
 
 const DEFAULT_RECOMMENDED_IDS = [
   "N9010B-PFR", // Precision Frequency Reference
@@ -1484,11 +1484,14 @@ class ConfiguratorApp {
 
     if (this.dom.drawerModelDoc) {
       const isEn = this.currentLang === "en";
+      const extraPromoLink = this.currentInstrument.id === "89600_VSA"
+        ? `<a href="docs/subscription_bundles_promo.pdf" target="_blank" style="margin-left: 8px; color: #f59e0b; text-decoration: underline; font-weight: 600;" title="${isEn ? 'Open Subscription Bundles Promotion PDF' : '查阅订阅套装促销指南 PDF (3121-1120.EN)'}">🔥 ${isEn ? 'Promo Bundles PDF' : '订阅促销指南'}</a>`
+        : '';
       this.dom.drawerModelDoc.innerHTML = `
         ${isEn ? 'Doc Ref:' : '配置指南编号:'} ${this.currentInstrument.docNumber || '5992-1253'}
         <a href="${pdfPath}" target="_blank" style="margin-left: 8px; color: #64b5f6; text-decoration: underline; font-weight: 600;" title="${isEn ? 'Open PDF Configuration Guide' : '在线查阅原厂选件配置指南 PDF'}">
           📄 ${isEn ? 'Config Guide' : '查阅配置指南'}
-        </a>
+        </a>${extraPromoLink}
       `;
     }
 
@@ -2089,8 +2092,8 @@ class ConfiguratorApp {
       const categoryLabel = isEn ? item.categoryNameEn : item.categoryNameZh;
       const highlights = isEn ? item.highlightsEn : item.highlightsZh;
       const formFactorText = isEn
-        ? (item.formFactor === 'handheld' ? 'Handheld Portable Analyzer' : (item.formFactor === 'pxie' ? 'PXIe Modular Architecture' : (item.formFactor === 'multi-box' ? 'Distributed Multi-box Rack' : 'Benchtop Standalone')))
-        : (item.formFactor === 'handheld' ? '手持式便携仪表' : (item.formFactor === 'pxie' ? 'PXIe 模块化架构' : (item.formFactor === 'multi-box' ? '分布式机架系统' : '台式一体化仪表')));
+        ? (item.formFactor === 'software' ? 'Windows Analysis Software Suite' : (item.formFactor === 'handheld' ? 'Handheld Portable Analyzer' : (item.formFactor === 'pxie' ? 'PXIe Modular Architecture' : (item.formFactor === 'multi-box' ? 'Distributed Multi-box Rack' : 'Benchtop Standalone'))))
+        : (item.formFactor === 'software' ? 'Windows 平台分析软件' : (item.formFactor === 'handheld' ? '手持式便携仪表' : (item.formFactor === 'pxie' ? 'PXIe 模块化架构' : (item.formFactor === 'multi-box' ? '分布式机架系统' : '台式一体化仪表'))));
 
       const tagsHtml = (item.tags || []).map(tag => {
         const isMatched = tags.has(tag);
